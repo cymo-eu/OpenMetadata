@@ -11,7 +11,7 @@ const grammarDir = path.resolve(
 const grammarDiPosix = grammarDir.replace(/\\/g, '/');
 const outDirPosix = outDir.replace(/\\/g, '/');
 
-const command = `bash -c "antlr4 -Dlanguage=JavaScript -o "${outDirPosix}" "${grammarDiPosix}/*.g4"`;
+const command = `bash -c "antlr4 -Dlanguage=JavaScript -o ${outDirPosix} ${grammarDiPosix}/*.g4"`;
 
 try {
     console.log('Running:', command);
