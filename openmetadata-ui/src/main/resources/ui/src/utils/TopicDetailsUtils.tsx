@@ -15,7 +15,7 @@ import ErrorPlaceHolder from '../components/common/ErrorWithPlaceholder/ErrorPla
 import TabsLabel from '../components/common/TabsLabel/TabsLabel.component';
 import { GenericTab } from '../components/Customization/GenericTab/GenericTab';
 import { CommonWidgets } from '../components/DataAssets/CommonWidgets/CommonWidgets';
-import TopicSchemaFields from '../components/Topic/TopicSchema/TopicSchema';
+import TopicSchemasFields from '../components/Topic/TopicSchemas/TopicSchemas';
 import { ERROR_PLACEHOLDER_TYPE } from '../enums/common.enum';
 import { DetailPageWidgetKeys } from '../enums/CustomizeDetailPage.enum';
 import { EntityTabs, EntityType } from '../enums/entity.enum';
@@ -40,12 +40,12 @@ export const getTopicDetailsPageTabs = ({
       label: (
         <TabsLabel
           count={schemaCount ?? 0}
-          id={EntityTabs.SCHEMA}
-          isActive={activeTab === EntityTabs.SCHEMA}
+          id={EntityTabs.SCHEMAS}
+          isActive={activeTab === EntityTabs.SCHEMAS}
           name={i18n.t('label.schema')}
         />
       ),
-      key: EntityTabs.SCHEMA,
+      key: EntityTabs.SCHEMAS,
       children: <GenericTab type={PageType.Topic} />,
     },
     {
@@ -109,7 +109,7 @@ export const getTopicDetailsPageTabs = ({
 
 export const getTopicWidgetsFromKey = (widgetConfig: WidgetConfig) => {
   if (widgetConfig.i.startsWith(DetailPageWidgetKeys.TOPIC_SCHEMA)) {
-    return <TopicSchemaFields />;
+    return <TopicSchemasFields />;
   } else {
     return (
       <CommonWidgets

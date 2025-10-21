@@ -17,7 +17,7 @@ import { Key } from 'antd/lib/table/interface';
 import classNames from 'classnames';
 import { cloneDeep, groupBy, isEmpty, isUndefined, uniqBy } from 'lodash';
 import { EntityTags, TagFilterOptions } from 'Models';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TABLE_SCROLL_VALUE } from '../../../constants/Table.constants';
 import {
@@ -30,7 +30,7 @@ import { EntityType } from '../../../enums/entity.enum';
 import {
   DataTypeTopic,
   Field,
-  MessageSchemaObject,
+  MessageSchemaElement,
   Topic,
 } from '../../../generated/entity/data/topic';
 import { TagLabel, TagSource } from '../../../generated/type/tagLabel';
@@ -73,6 +73,7 @@ import {
 const TopicSchemaFields: FC<TopicSchemaFieldsProps> = ({
   className,
   schemaTypePlaceholder,
+  messageSchema
 }) => {
   const { t } = useTranslation();
   const [editFieldDescription, setEditFieldDescription] = useState<Field>();
@@ -102,16 +103,16 @@ const TopicSchemaFields: FC<TopicSchemaFieldsProps> = ({
     return currentVersionData ? true : topicDetails.deleted;
   }, [currentVersionData, topicDetails.deleted]);
 
-  const messageSchema = useMemo(
-    () =>
-      isVersionView && currentVersionData?.changeDescription
-        ? getVersionedSchema(
-            currentVersionData?.['messageSchema'] as MessageSchemaObject,
-            currentVersionData?.changeDescription
-          )
-        : topicDetails.messageSchema,
-    [currentVersionData, isVersionView, topicDetails]
-  );
+  // const messageSchema = useMemo(
+  //   () =>
+  //     isVersionView && currentVersionData?.changeDescription
+  //       ? getVersionedSchema(
+  //           currentVersionData?.['messageSchemas']?.[0] as MessageSchemaElement,
+  //           currentVersionData?.changeDescription
+  //         )
+  //       : topicDetails.messageSchemas?.[0],
+  //   [currentVersionData, isVersionView, topicDetails]
+  // );
 
   const {
     hasDescriptionEditAccess,

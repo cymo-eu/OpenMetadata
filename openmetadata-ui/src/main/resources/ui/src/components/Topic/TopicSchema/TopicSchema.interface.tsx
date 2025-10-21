@@ -13,13 +13,14 @@
 
 import { TableProps } from 'antd';
 import { HTMLAttributes, ReactNode } from 'react';
-import { Field } from '../../../generated/entity/data/topic';
+import { Field, MessageSchemaElement } from '../../../generated/entity/data/topic';
 
 export interface TopicSchemaFieldsProps
   extends HTMLAttributes<TableProps<Field>> {
   schemaTypePlaceholder?: ReactNode;
   defaultExpandAllRows?: boolean;
   showSchemaDisplayTypeSwitch?: boolean;
+  messageSchema?: MessageSchemaElement;
 }
 
 export enum SchemaViewType {

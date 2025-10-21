@@ -77,7 +77,7 @@ class TopicClassBase {
 
   public getTopicDetailPageTabsIds(): Tab[] {
     return [
-      EntityTabs.SCHEMA,
+      EntityTabs.SCHEMAS,
       EntityTabs.ACTIVITY_FEED,
       EntityTabs.SAMPLE_DATA,
       EntityTabs.CONFIG,
@@ -88,12 +88,12 @@ class TopicClassBase {
       name: tab,
       displayName: getTabLabelFromId(tab),
       layout: this.getDefaultLayout(tab),
-      editable: tab === EntityTabs.SCHEMA,
+      editable: tab === EntityTabs.SCHEMAS,
     }));
   }
 
   public getDefaultLayout(tab?: EntityTabs): WidgetConfig[] {
-    if (tab && tab !== EntityTabs.SCHEMA) {
+    if (tab && tab !== EntityTabs.SCHEMAS) {
       return [];
     }
 

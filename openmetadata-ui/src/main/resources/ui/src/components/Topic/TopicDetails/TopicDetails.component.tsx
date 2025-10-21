@@ -87,7 +87,7 @@ const TopicDetails: React.FC<TopicDetailsProps> = ({
 }: TopicDetailsProps) => {
   const { t } = useTranslation();
   const { currentUser } = useApplicationStore();
-  const { tab: activeTab = EntityTabs.SCHEMA } =
+  const { tab: activeTab = EntityTabs.SCHEMAS } =
     useRequiredParams<{ tab: EntityTabs }>();
   const { fqn: decodedTopicFQN } = useFqn();
   const navigate = useNavigate();
@@ -142,15 +142,15 @@ const TopicDetails: React.FC<TopicDetailsProps> = ({
   };
 
   const handleSchemaFieldsUpdate = async (
-    updatedMessageSchema: Topic['messageSchema']
+    updatedMessageSchema: Topic['messageSchemas']
   ) => {
     try {
       await onTopicUpdate(
         {
           ...topicDetails,
-          messageSchema: updatedMessageSchema,
+          messageSchemas: updatedMessageSchema,
         },
-        'messageSchema'
+        'messageSchemas'
       );
     } catch (error) {
       showErrorToast(error as AxiosError);
@@ -304,7 +304,7 @@ const TopicDetails: React.FC<TopicDetailsProps> = ({
     const tabLabelMap = getTabLabelMapFromTabs(customizedPage?.tabs);
 
     const tabs = topicClassBase.getTopicDetailPageTabs({
-      schemaCount: topicDetails.messageSchema?.schemaFields?.length ?? 0,
+      schemaCount: topicDetails.messageSchemas?.length ?? 0,
       activityFeedTab: (
         <ActivityFeedTab
           refetchFeed
@@ -366,7 +366,7 @@ const TopicDetails: React.FC<TopicDetailsProps> = ({
     return getDetailsTabWithNewLabel(
       tabs,
       customizedPage?.tabs,
-      EntityTabs.SCHEMA
+      EntityTabs.SCHEMAS
     );
   }, [
     activeTab,
