@@ -67,9 +67,9 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
     """
 
     def __init__(
-        self,
-        config: WorkflowSource,
-        metadata: OpenMetadata,
+            self,
+            config: WorkflowSource,
+            metadata: OpenMetadata,
     ):
         super().__init__(config, metadata)
         self.generate_sample_data = self.config.sourceConfig.config.generateSampleData
@@ -94,14 +94,9 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
         return topic_details.topic_name
 
     def yield_topic(
-        self, topic_details: BrokerTopicDetails
+            self, topic_details: BrokerTopicDetails
     ) -> Iterable[Either[CreateTopicRequest]]:
         try:
-            schema_type_map = {
-                key.lower(): value.value
-                for key, value in SchemaType.__members__.items()
-            }
-
             topic = CreateTopicRequest(
                 name=EntityName(topic_details.topic_name),
                 service=FullyQualifiedEntityName(self.context.get().messaging_service),
@@ -136,14 +131,14 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
 
     @staticmethod
     def add_properties_to_topic_from_resource(
-        topic: CreateTopicRequest, topic_config_resource: dict
+            topic: CreateTopicRequest, topic_config_resource: dict
     ) -> None:
         """
         Stateful operation that adds new properties to a given Topic
         """
         try:
             for resource_value in concurrent.futures.as_completed(
-                iter(topic_config_resource.values())
+                    iter(topic_config_resource.values())
             ):
                 config_response = resource_value.result(timeout=10)
                 if "max.message.bytes" in config_response:
@@ -194,14 +189,14 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
                         )
                         if reference_schema.schema.references:
                             schema_text = (
-                                schema_text
-                                + self._get_schema_text_with_references(
-                                    reference_schema.schema
-                                )
+                                    schema_text
+                                    + self._get_schema_text_with_references(
+                                reference_schema.schema
+                            )
                             )
                         else:
                             schema_text = (
-                                schema_text + reference_schema.schema.schema_str
+                                    schema_text + reference_schema.schema.schema_str
                             )
                 return schema_text
         except Exception as exc:
@@ -221,7 +216,7 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
         return None
 
     def yield_topic_sample_data(
-        self, topic_details: BrokerTopicDetails
+            self, topic_details: BrokerTopicDetails
     ) -> Iterable[Either[TopicSampleData]]:
         """
         Method to Get Sample Data of Messaging Entity
@@ -295,6 +290,10 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
             self.consumer_client.close()
 
     def _get_topic_schemas(self, topic_name: str) -> list[Topic]:
+        schema_type_map = {
+            key.lower(): value.value
+            for key, value in SchemaType.__members__.items()
+        }
         all_subjects = self.schema_registry_client.get_subjects()
         topic_subjects = [s for s in all_subjects if s.startswith(topic_name)]
         schemas = []
@@ -316,7 +315,7 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
             schemas.append(
                 Topic(
                     schemaText=schema_text,
-                    schemaType=schema_type,
+                    schemaType=schema_type_map.get(schema_type.lower(), SchemaType.Other.value),
                     schemaFields=schema_fields,
                 )
             )
