@@ -1003,7 +1003,7 @@ public class EventSubscriptionResourceTest
     CreateTopic topicRequest =
         topicResourceTest
             .createRequest(test)
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest, ADMIN_AUTH_HEADERS);
 
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);
@@ -1043,7 +1043,7 @@ public class EventSubscriptionResourceTest
     CreateTopic topicRequest =
         topicResourceTest
             .createRequest(test)
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest, ADMIN_AUTH_HEADERS);
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);
     // changeEvents associated with correct fqn will result in alerts
@@ -1052,7 +1052,7 @@ public class EventSubscriptionResourceTest
     CreateTopic topicRequest2 =
         topicResourceTest
             .createRequest("test")
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest2, ADMIN_AUTH_HEADERS);
 
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);
@@ -1097,7 +1097,7 @@ public class EventSubscriptionResourceTest
         topicResourceTest
             .createRequest(test)
             .withDomains(List.of(domain.getName()))
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest, ADMIN_AUTH_HEADERS);
 
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);
@@ -1136,7 +1136,7 @@ public class EventSubscriptionResourceTest
         topicResourceTest
             .createRequest(test)
             .withOwners(List.of(USER_TEAM21.getEntityReference()))
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest, ADMIN_AUTH_HEADERS);
 
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);
@@ -1190,7 +1190,7 @@ public class EventSubscriptionResourceTest
             .createRequest(test)
             .withOwners(List.of(USER1_REF))
             .withDomains(List.of(domain.getName()))
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest, ADMIN_AUTH_HEADERS);
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);
     assertNull(details);
@@ -1205,7 +1205,7 @@ public class EventSubscriptionResourceTest
             .createRequest(test.getClass().getName() + "2")
             .withOwners(List.of(USER_TEAM21.getEntityReference()))
             .withDomains(List.of(domain2.getName()))
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest2, ADMIN_AUTH_HEADERS);
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);
     assertNull(details);
@@ -1216,7 +1216,7 @@ public class EventSubscriptionResourceTest
             .createRequest(test.getClass().getName() + "3")
             .withOwners(List.of(USER_TEAM21.getEntityReference()))
             .withDomains(List.of(domain.getName()))
-            .withMessageSchema(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields));
+            .withMessageSchemas(List.of(TopicResourceTest.SCHEMA.withSchemaFields(TopicResourceTest.fields)));
     topicResourceTest.createEntity(topicRequest3, ADMIN_AUTH_HEADERS);
 
     details = waitForFirstSlackEvent(alert.getId(), endpoint, 25);

@@ -43,6 +43,7 @@ import org.openmetadata.schema.entity.services.MessagingService;
 import org.openmetadata.schema.type.EntityReference;
 import org.openmetadata.schema.type.Field;
 import org.openmetadata.schema.type.Include;
+import org.openmetadata.schema.type.MessageSchema;
 import org.openmetadata.schema.type.TagLabel;
 import org.openmetadata.schema.type.TaskType;
 import org.openmetadata.schema.type.change.ChangeSource;
@@ -83,8 +84,9 @@ public class TopicRepository extends EntityRepository<Topic> {
   public void setFullyQualifiedName(Topic topic) {
     topic.setFullyQualifiedName(
         FullyQualifiedName.add(topic.getService().getFullyQualifiedName(), topic.getName()));
-    if (topic.getMessageSchema() != null) {
-      setFieldFQN(topic.getFullyQualifiedName(), topic.getMessageSchema().getSchemaFields());
+    if (topic.getMessageSchemas() != null) {
+      topic.getMessageSchemas()
+        .forEach(schema -> setFieldFQN(topic.getFullyQualifiedName(), schema.getSchemaFields())); // TODO include schema name
     }
   }
 
@@ -102,19 +104,22 @@ public class TopicRepository extends EntityRepository<Topic> {
     topic.withService(null);
 
     // Don't store fields tags as JSON but build it on the fly based on relationships
-    List<Field> fieldsWithTags = null;
-    if (topic.getMessageSchema() != null) {
-      fieldsWithTags = topic.getMessageSchema().getSchemaFields();
-      topic.getMessageSchema().setSchemaFields(cloneWithoutTags(fieldsWithTags));
-      topic.getMessageSchema().getSchemaFields().forEach(field -> field.setTags(null));
+    List<Field> fieldsWithTags;
+    if (topic.getMessageSchemas() != null) {
+      for (MessageSchema schema : topic.getMessageSchemas()) {
+          fieldsWithTags = schema.getSchemaFields();
+          schema.setSchemaFields(cloneWithoutTags(fieldsWithTags));
+          schema.getSchemaFields().forEach(field -> field.setTags(null));
+      }
     }
 
     store(topic, update);
 
     // Restore the relationships
-    if (fieldsWithTags != null) {
-      topic.getMessageSchema().withSchemaFields(fieldsWithTags);
-    }
+    // TODO readd tags to schemas
+//    if (fieldsWithTags != null) {
+//      topic.getMessageSchema().withSchemaFields(fieldsWithTags);
+//    }
     topic.withService(service);
   }
 
@@ -128,12 +133,13 @@ public class TopicRepository extends EntityRepository<Topic> {
     // Set default service field
     topic.setService(getContainer(topic.getId()));
 
-    if (topic.getMessageSchema() != null) {
-      populateEntityFieldTags(
-          entityType,
-          topic.getMessageSchema().getSchemaFields(),
-          topic.getFullyQualifiedName(),
-          fields.contains(FIELD_TAGS));
+    if (topic.getMessageSchemas() != null) {
+      // TODO populate tags
+//      populateEntityFieldTags(
+//          entityType,
+//          topic.getMessageSchema().getSchemaFields(),
+//          topic.getFullyQualifiedName(),
+//          fields.contains(FIELD_TAGS));
     }
   }
 
@@ -185,18 +191,19 @@ public class TopicRepository extends EntityRepository<Topic> {
     }
 
     // Then, if messageSchema field is requested, also fetch schema field tags
-    if (fields.contains("messageSchema")) {
+    if (fields.contains("messageSchemas")) {
       // Filter topics that have message schemas and use bulk tag fetching
-      List<Topic> topicsWithSchemas =
-          topics.stream().filter(t -> t.getMessageSchema() != null).toList();
-
-      if (!topicsWithSchemas.isEmpty()) {
-        bulkPopulateEntityFieldTags(
-            topicsWithSchemas,
-            entityType,
-            t -> t.getMessageSchema().getSchemaFields(),
-            Topic::getFullyQualifiedName);
-      }
+      // TODO
+//      List<Topic> topicsWithSchemas =
+//          topics.stream().filter(t -> t.getMessageSchema() != null).toList();
+//
+//      if (!topicsWithSchemas.isEmpty()) {
+//        bulkPopulateEntityFieldTags(
+//            topicsWithSchemas,
+//            entityType,
+//            t -> t.getMessageSchema().getSchemaFields(),
+//            Topic::getFullyQualifiedName);
+//      }
     }
   }
 
@@ -249,11 +256,12 @@ public class TopicRepository extends EntityRepository<Topic> {
 
     // Set the fields tags. Will be used to mask the sample data
     if (!authorizePII) {
-      populateEntityFieldTags(
-          entityType,
-          topic.getMessageSchema().getSchemaFields(),
-          topic.getFullyQualifiedName(),
-          true);
+      // TODO
+//      populateEntityFieldTags(
+//          entityType,
+//          topic.getMessageSchemas().getSchemaFields(),
+//          topic.getFullyQualifiedName(),
+//          true);
       topic.setTags(getTags(topic));
       return PIIMasker.getSampleData(topic);
     }
@@ -330,8 +338,8 @@ public class TopicRepository extends EntityRepository<Topic> {
   public void applyTags(Topic topic) {
     // Add table level tags by adding tag to table relationship
     super.applyTags(topic);
-    if (topic.getMessageSchema() != null) {
-      applyTags(topic.getMessageSchema().getSchemaFields());
+    if (topic.getMessageSchemas() != null) {
+      topic.getMessageSchemas().forEach(schema -> applyTags(schema.getSchemaFields()));
     }
   }
 
@@ -346,8 +354,8 @@ public class TopicRepository extends EntityRepository<Topic> {
   @Override
   public void validateTags(Topic entity) {
     super.validateTags(entity);
-    if (entity.getMessageSchema() != null) {
-      validateSchemaFieldTags(entity.getMessageSchema().getSchemaFields());
+    if (entity.getMessageSchemas() != null) {
+      entity.getMessageSchemas().forEach(schema ->        validateSchemaFieldTags(schema.getSchemaFields()));
     }
   }
 
@@ -356,10 +364,12 @@ public class TopicRepository extends EntityRepository<Topic> {
     List<TagLabel> allTags = new ArrayList<>();
     Topic topic = (Topic) entity;
     EntityUtil.mergeTags(allTags, topic.getTags());
-    List<Field> schemaFields =
-        topic.getMessageSchema() != null ? topic.getMessageSchema().getSchemaFields() : null;
-    for (Field schemaField : listOrEmpty(schemaFields)) {
-      EntityUtil.mergeTags(allTags, schemaField.getTags());
+    if (topic.getMessageSchemas() != null) {
+      topic.getMessageSchemas().forEach(schema -> {
+        for (Field schemaField : listOrEmpty(schema.getSchemaFields())) {
+          EntityUtil.mergeTags(allTags, schemaField.getTags());
+        }
+      });
     }
     return allTags;
   }
@@ -425,10 +435,12 @@ public class TopicRepository extends EntityRepository<Topic> {
           fieldNameWithoutQuotes.substring(fieldNameWithoutQuotes.lastIndexOf(".") + 1);
     }
     Field schemaField = null;
-    for (Field field : topic.getMessageSchema().getSchemaFields()) {
-      if (field.getName().equals(schemaName)) {
-        schemaField = field;
-        break;
+    for (MessageSchema schema : topic.getMessageSchemas()) {
+      for (Field field : schema.getSchemaFields()) {
+        if (field.getName().equals(schemaName)) {
+          schemaField = field;
+          break;
+        }
       }
     }
     if (!"".equals(childrenSchemaName) && schemaField != null) {
@@ -565,26 +577,27 @@ public class TopicRepository extends EntityRepository<Topic> {
           "replicationFactor", original.getReplicationFactor(), updated.getReplicationFactor());
       recordChange("retentionTime", original.getRetentionTime(), updated.getRetentionTime());
       recordChange("retentionSize", original.getRetentionSize(), updated.getRetentionSize());
-      if (updated.getMessageSchema() != null) {
-        recordChange(
-            "messageSchema.schemaText",
-            original.getMessageSchema() == null
-                ? null
-                : original.getMessageSchema().getSchemaText(),
-            updated.getMessageSchema().getSchemaText());
-        recordChange(
-            "messageSchema.schemaType",
-            original.getMessageSchema() == null
-                ? null
-                : original.getMessageSchema().getSchemaType(),
-            updated.getMessageSchema().getSchemaType());
-        updateSchemaFields(
-            "messageSchema.schemaFields",
-            original.getMessageSchema() == null
-                ? new ArrayList<>()
-                : listOrEmpty(original.getMessageSchema().getSchemaFields()),
-            listOrEmpty(updated.getMessageSchema().getSchemaFields()),
-            EntityUtil.schemaFieldMatch);
+      if (updated.getMessageSchemas() != null) {
+        // TODO
+//        recordChange(
+//            "messageSchema.schemaText",
+//            original.getMessageSchema() == null
+//                ? null
+//                : original.getMessageSchema().getSchemaText(),
+//            updated.getMessageSchema().getSchemaText());
+//        recordChange(
+//            "messageSchema.schemaType",
+//            original.getMessageSchema() == null
+//                ? null
+//                : original.getMessageSchema().getSchemaType(),
+//            updated.getMessageSchema().getSchemaType());
+//        updateSchemaFields(
+//            "messageSchema.schemaFields",
+//            original.getMessageSchema() == null
+//                ? new ArrayList<>()
+//                : listOrEmpty(original.getMessageSchema().getSchemaFields()),
+//            listOrEmpty(updated.getMessageSchema().getSchemaFields()),
+//            EntityUtil.schemaFieldMatch);
       }
       recordChange("topicConfig", original.getTopicConfig(), updated.getTopicConfig());
       updateCleanupPolicies(original, updated);

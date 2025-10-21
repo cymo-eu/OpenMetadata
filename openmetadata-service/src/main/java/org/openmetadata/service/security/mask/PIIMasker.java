@@ -25,6 +25,7 @@ import org.openmetadata.schema.type.ColumnProfile;
 import org.openmetadata.schema.type.EntityReference;
 import org.openmetadata.schema.type.Field;
 import org.openmetadata.schema.type.Include;
+import org.openmetadata.schema.type.MessageSchema;
 import org.openmetadata.schema.type.TableData;
 import org.openmetadata.schema.type.TagLabel;
 import org.openmetadata.schema.type.searchindex.SearchIndexSampleData;
@@ -296,10 +297,12 @@ public class PIIMasker {
       return true;
 
     Set<TagLabel> fieldTags = new HashSet<>();
-    List<Field> schemaFields =
-        topic.getMessageSchema() != null ? topic.getMessageSchema().getSchemaFields() : null;
-    for (Field schemaField : listOrEmpty(schemaFields)) {
-      fieldTags.addAll(getAllFieldTags(schemaField));
+    if (topic.getMessageSchemas() != null) {
+      for (MessageSchema schema : topic.getMessageSchemas()) {
+        for (Field schemaField : schema.getSchemaFields()) {
+          fieldTags.addAll(getAllFieldTags(schemaField));
+        }
+      }
     }
 
     return fieldTags.stream().map(TagLabel::getTagFQN).anyMatch(SENSITIVE_PII_TAG::equals);

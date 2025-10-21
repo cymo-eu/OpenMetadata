@@ -94,7 +94,7 @@ public class TopicMockTest {
     // Mock schema field
     org.openmetadata.schema.type.MessageSchema schema =
         new org.openmetadata.schema.type.MessageSchema();
-    expectedTopic.setMessageSchema(schema);
+    expectedTopic.setMessageSchemas(List.of(schema));
 
     when(mockTopicService.get(topicId, fields)).thenReturn(expectedTopic);
 
@@ -103,7 +103,7 @@ public class TopicMockTest {
 
     // Assert
     assertNotNull(result);
-    assertNotNull(result.getMessageSchema());
+    assertEquals(1, result.getMessageSchemas().size());
     verify(mockTopicService).get(topicId, fields);
   }
 

@@ -13,7 +13,7 @@ public class TopicMapper implements EntityMapper<Topic, CreateTopic> {
     return copy(new Topic(), create, user)
         .withService(getEntityReference(Entity.MESSAGING_SERVICE, create.getService()))
         .withPartitions(create.getPartitions())
-        .withMessageSchema(create.getMessageSchema())
+        .withMessageSchemas(create.getMessageSchemas())
         .withCleanupPolicies(create.getCleanupPolicies())
         .withMaximumMessageSize(create.getMaximumMessageSize())
         .withMinimumInSyncReplicas(create.getMinimumInSyncReplicas())

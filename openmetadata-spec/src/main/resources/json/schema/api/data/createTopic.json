@@ -24,8 +24,12 @@
       "description": "Fully qualified name of the messaging service where this topic is hosted in",
       "$ref": "../../type/basic.json#/definitions/fullyQualifiedEntityName"
     },
-    "messageSchema": {
-      "$ref": "../../type/schema.json"
+    "messageSchemas": {
+      "description": "List of schemas registered for this topic.",
+      "type": "array",
+      "items": {
+        "$ref": "../../type/schema.json"
+      }
     },
     "partitions": {
       "description": "Number of partitions into which the topic is divided.",

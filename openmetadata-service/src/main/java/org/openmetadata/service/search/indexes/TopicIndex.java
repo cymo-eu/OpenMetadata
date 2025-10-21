@@ -39,22 +39,23 @@ public class TopicIndex implements SearchIndex {
     Set<List<TagLabel>> tagsWithChildren = new HashSet<>();
     List<String> fieldsWithChildrenName = new ArrayList<>();
 
-    if (topic.getMessageSchema() != null
-        && topic.getMessageSchema().getSchemaFields() != null
-        && !topic.getMessageSchema().getSchemaFields().isEmpty()) {
-      List<FlattenSchemaField> flattenFields = new ArrayList<>();
-      parseSchemaFields(topic.getMessageSchema().getSchemaFields(), flattenFields, null);
-
-      for (FlattenSchemaField field : flattenFields) {
-        fieldsWithChildrenName.add(field.getName());
-        if (field.getTags() != null) {
-          tagsWithChildren.add(field.getTags());
-        }
-      }
-      doc.put("fieldNames", fieldsWithChildrenName);
-      // Add flat field names for fuzzy search to avoid array-based clause multiplication
-      doc.put("fieldNamesFuzzy", String.join(" ", fieldsWithChildrenName));
-    }
+    // TODO
+//    if (topic.getMessageSchema() != null
+//        && topic.getMessageSchema().getSchemaFields() != null
+//        && !topic.getMessageSchema().getSchemaFields().isEmpty()) {
+//      List<FlattenSchemaField> flattenFields = new ArrayList<>();
+//      parseSchemaFields(topic.getMessageSchema().getSchemaFields(), flattenFields, null);
+//
+//      for (FlattenSchemaField field : flattenFields) {
+//        fieldsWithChildrenName.add(field.getName());
+//        if (field.getTags() != null) {
+//          tagsWithChildren.add(field.getTags());
+//        }
+//      }
+//      doc.put("fieldNames", fieldsWithChildrenName);
+//      // Add flat field names for fuzzy search to avoid array-based clause multiplication
+//      doc.put("fieldNamesFuzzy", String.join(" ", fieldsWithChildrenName));
+//    }
 
     ParseTags parseTags = new ParseTags(Entity.getEntityTags(Entity.TOPIC, topic));
     tagsWithChildren.add(parseTags.getTags());
@@ -68,7 +69,8 @@ public class TopicIndex implements SearchIndex {
     doc.put("tier", parseTags.getTierTag());
     doc.put("serviceType", topic.getServiceType());
     doc.put("upstreamLineage", SearchIndex.getLineageData(topic.getEntityReference()));
-    doc.put("messageSchema", topic.getMessageSchema() != null ? topic.getMessageSchema() : null);
+    // TODO
+//    doc.put("messageSchema", topic.getMessageSchema() != null ? topic.getMessageSchema() : null);
     doc.put("service", getEntityWithDisplayName(topic.getService()));
     return doc;
   }

@@ -128,7 +128,7 @@ class SearchResourceTest extends OpenMetadataApplicationTest {
         topicResourceTest
             .createRequest(uniqueTestName)
             .withName(longTopicName + "_" + System.currentTimeMillis())
-            .withMessageSchema(messageSchema);
+            .withMessageSchemas(List.of(messageSchema));
 
     testTopicWithManyFields = topicResourceTest.createEntity(createTopic, ADMIN_AUTH_HEADERS);
     assertNotNull(testTopicWithManyFields);

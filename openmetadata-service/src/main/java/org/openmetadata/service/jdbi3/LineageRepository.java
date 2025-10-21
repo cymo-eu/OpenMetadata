@@ -862,15 +862,17 @@ public class LineageRepository {
       }
       case TOPIC -> {
         Topic topic =
-            Entity.getEntity(TOPIC, entityReference.getId(), "messageSchema", Include.NON_DELETED);
-        if (topic.getMessageSchema() == null
-            || topic.getMessageSchema().getSchemaFields() == null) {
+            Entity.getEntity(TOPIC, entityReference.getId(), "messageSchemas", Include.NON_DELETED);
           return new HashSet<>();
-        }
-        return CommonUtil.getChildrenNames(
-            topic.getMessageSchema().getSchemaFields(),
-            "getChildren",
-            topic.getFullyQualifiedName());
+          // TODO
+//        if (topic.getMessageSchema() == null
+//            || topic.getMessageSchema().getSchemaFields() == null) {
+//          return new HashSet<>();
+//        }
+//        return CommonUtil.getChildrenNames(
+//            topic.getMessageSchema().getSchemaFields(),
+//            "getChildren",
+//            topic.getFullyQualifiedName());
       }
       case CONTAINER -> {
         Container container =

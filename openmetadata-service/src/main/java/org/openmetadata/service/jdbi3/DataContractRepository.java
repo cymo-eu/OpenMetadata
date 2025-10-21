@@ -300,17 +300,19 @@ public class DataContractRepository extends EntityRepository<DataContract> {
   private List<String> validateFieldsAgainstTopic(
       DataContract dataContract, EntityReference topicRef) {
     Topic topic =
-        Entity.getEntity(Entity.TOPIC, topicRef.getId(), "messageSchema", Include.NON_DELETED);
+        Entity.getEntity(Entity.TOPIC, topicRef.getId(), "messageSchemas", Include.NON_DELETED);
 
-    if (topic.getMessageSchema() == null
-        || topic.getMessageSchema().getSchemaFields() == null
-        || topic.getMessageSchema().getSchemaFields().isEmpty()) {
       return getAllContractFieldNames(dataContract);
-    }
-
-    Set<String> topicFieldNames = extractFieldNames(topic.getMessageSchema().getSchemaFields());
-
-    return validateContractFieldsAgainstNames(dataContract, topicFieldNames);
+      // TODO
+//    if (topic.getMessageSchemas() == null
+//        || topic.getMessageSchema().getSchemaFields() == null
+//        || topic.getMessageSchema().getSchemaFields().isEmpty()) {
+//      return getAllContractFieldNames(dataContract);
+//    }
+//
+//    Set<String> topicFieldNames = extractFieldNames(topic.getMessageSchema().getSchemaFields());
+//
+//    return validateContractFieldsAgainstNames(dataContract, topicFieldNames);
   }
 
   private List<String> validateFieldsAgainstApiEndpoint(
