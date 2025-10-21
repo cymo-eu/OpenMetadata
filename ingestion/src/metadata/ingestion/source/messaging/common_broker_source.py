@@ -43,12 +43,10 @@ from metadata.ingestion.source.messaging.messaging_service import (
     MessagingServiceSource,
 )
 from metadata.parsers.schema_parsers import (
-    InvalidSchemaTypeException,
     schema_parser_config_registry,
 )
 from metadata.utils import fqn
 from metadata.utils.logger import ingestion_logger
-from metadata.utils.messaging_utils import merge_and_clean_protobuf_schema
 
 logger = ingestion_logger()
 
@@ -103,9 +101,7 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
                 key.lower(): value.value
                 for key, value in SchemaType.__members__.items()
             }
-            logger.info(f"Fetching topic schema {topic_details.topic_name}")
-            topic_schema = self._parse_topic_metadata(topic_details.topic_name)
-            logger.info(f"Fetching topic config {topic_details.topic_name}")
+
             topic = CreateTopicRequest(
                 name=EntityName(topic_details.topic_name),
                 service=FullyQualifiedEntityName(self.context.get().messaging_service),
@@ -114,6 +110,7 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
                     topic_details.topic_metadata.partitions.get(0).replicas
                 ),
             )
+
             topic_config_resource = self.admin_client.describe_configs(
                 [
                     ConfigResource(
@@ -122,33 +119,9 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
                 ]
             )
             self.add_properties_to_topic_from_resource(topic, topic_config_resource)
-            if topic_schema is not None:
-                schema_type = topic_schema.schema_type.lower()
-                load_parser_fn = schema_parser_config_registry.registry.get(schema_type)
-                if not load_parser_fn:
-                    raise InvalidSchemaTypeException(
-                        f"Cannot find {schema_type} in parser providers registry."
-                    )
-                schema_text = topic_schema.schema_str
 
-                # In protobuf schema, we need to merge all the schema text with references
-                if schema_type == SchemaType.Protobuf.value.lower():
-                    schema_text = merge_and_clean_protobuf_schema(
-                        self._get_schema_text_with_references(schema=topic_schema)
-                    )
-                schema_fields = load_parser_fn(topic_details.topic_name, schema_text)
+            topic.messageSchemas = self._get_topic_schemas(topic_details.topic_name)
 
-                topic.messageSchema = Topic(
-                    schemaText=topic_schema.schema_str,
-                    schemaType=schema_type_map.get(
-                        topic_schema.schema_type.lower(), SchemaType.Other.value
-                    ),
-                    schemaFields=schema_fields if schema_fields is not None else [],
-                )
-            else:
-                topic.messageSchema = Topic(
-                    schemaText="", schemaType=SchemaType.Other, schemaFields=[]
-                )
             yield Either(right=topic)
             self.register_record(topic_request=topic)
 
@@ -236,31 +209,15 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
             logger.warning(f"Failed to get schema with references: {exc}")
         return None
 
-    def _parse_topic_metadata(self, topic_name: str) -> Optional[Schema]:
-
-        # To find topic in artifact registry, dafault is "<topic_name>-value"
-        # But suffix can be overridden using schemaRegistryTopicSuffixName
-        topic_schema_registry_name = (
-            topic_name + self.service_connection.schemaRegistryTopicSuffixName
-        )
-
+    def _get_schema_for_subject(self, subject_name: str) -> Optional[Schema]:
         try:
             if self.schema_registry_client:
-                registered_schema = self.schema_registry_client.get_latest_version(
-                    topic_schema_registry_name
-                )
+                registered_schema = self.schema_registry_client.get_latest_version(subject_name)
                 return registered_schema.schema
         except Exception as exc:
             logger.debug(traceback.format_exc())
-            logger.warning(
-                (
-                    f"Failed to get schema for topic [{topic_name}] "
-                    f"(looking for {topic_schema_registry_name}) in registry: {exc}"
-                )
-            )
-            self.status.warning(
-                topic_name, f"failed to get schema: {exc} for topic {topic_name}"
-            )
+            logger.warning(f"Failed to get schema for subject [{subject_name}]: {exc}")
+            self.status.warning(subject_name, f"failed to get schema: {exc}")
         return None
 
     def yield_topic_sample_data(
@@ -336,3 +293,31 @@ class CommonBrokerSource(MessagingServiceSource, ABC):
     def close(self):
         if self.generate_sample_data and self.consumer_client:
             self.consumer_client.close()
+
+    def _get_topic_schemas(self, topic_name: str) -> list[Topic]:
+        all_subjects = self.schema_registry_client.get_subjects()
+        topic_subjects = [s for s in all_subjects if s.startswith(topic_name)]
+        schemas = []
+
+        for subject in topic_subjects:
+            schema_obj = self._get_schema_for_subject(subject)
+
+            if not schema_obj:
+                continue
+
+            schema_type = schema_obj.schema_type.lower()
+            parser_fn = schema_parser_config_registry.registry.get(schema_type)
+            schema_text = schema_obj.schema_str
+            schema_fields = []
+
+            if parser_fn:
+                schema_fields = parser_fn(subject, schema_text) or []
+
+            schemas.append(
+                Topic(
+                    schemaText=schema_text,
+                    schemaType=schema_type,
+                    schemaFields=schema_fields,
+                )
+            )
+        return schemas
